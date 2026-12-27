@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/kamletanushka-cloud/price-prophet/actions/workflows/ci.yml/badge.svg)
 
-**Live demo:** https://price-prophet.vercel.app
+**Live demo:** https://price-prophet-mocha.vercel.app
 
 A financial-terminal rent predictor for Indian apartments — with the machine learning
 implemented **from scratch**. No ML libraries, no API keys, no env vars. The model trains
