@@ -18,3 +18,9 @@ body{background:var(--paper);color:var(--ink);font-family:var(--font-sans),syste
 .wordmark{animation:drift 46s linear infinite}
 input[type=range]{accent-color:var(--orange)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+[class*=text-emerald],[class*=text-green],[class*=text-lime]{color:var(--orange)!important}
+[class*=bg-emerald],[class*=bg-green],[class*=bg-lime]{background-color:var(--orange)!important}
+[class*=border-white]{border-color:rgba(22,21,19,.14)!important}
+[class*=bg-white\/]{background-color:#fff!important}
+[class*=text-white\/]{color:rgba(22,21,19,.55)!important}
+[class*=bg-black\/]{background-color:rgba(22,21,19,.06)!important}
