@@ -9,7 +9,7 @@ export const INR_PER_AED=24.5;
 export const NOISE=1500;
 export type Flat={id:number;city:City;areaSqft:number;bhk:number;bathrooms:number;floor:number;ageYears:number;furnishing:number;metroKm:number;locality:number;parking:number;rent:number};
 export type FlatInput=Omit<Flat,"id"|"rent">;
-export const TRUTH={intercept:4820,areaSqft:13.5,bhk:2400,bathrooms:1150,floor:80,ageYears:-95,furnishing:1750,metroKm:-680,locality:900,parking:1300};
+export const TRUTH={intercept:4820,areaSqft:13.5,bhk:2400,bathrooms:1150,floor:80,ageYears:-95,furnishing:1750,metroKm:-680,locality:900,parking:1300,noiseStd:1500};
 export function trueRent(f:FlatInput):number{return TRUTH.intercept+(CITY_PREMIUM[f.city]??0)+TRUTH.areaSqft*f.areaSqft+TRUTH.bhk*f.bhk+TRUTH.bathrooms*f.bathrooms+TRUTH.floor*f.floor+TRUTH.ageYears*f.ageYears+TRUTH.furnishing*f.furnishing+TRUTH.metroKm*f.metroKm+TRUTH.locality*f.locality+TRUTH.parking*f.parking}
 function rng(seed:number){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
 function gauss(r:()=>number){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
