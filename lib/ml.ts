@@ -249,3 +249,13 @@ export function neighbours(m: Model, f: FlatInput, k = 5): { flat: Flat; distanc
 
 export const inr = (v: number) =>
   "₹" + Math.round(v).toLocaleString("en-IN");
+export const CITIES_ALL=["Mumbai","Delhi","Bengaluru","Hyderabad","Chennai","Pune","Kolkata","Ahmedabad","Jaipur","Lucknow","Indore","Bhopal","Nagpur","Surat","Kochi","Coimbatore","Chandigarh","Goa","Patna","Vadodara","Visakhapatnam","Mysuru","Guwahati","Bhubaneswar","Dubai"] as const;
+export type CityAll=typeof CITIES_ALL[number];
+// City expansion: metro + tier-2 India, plus Dubai. Premiums are synthetic
+// monthly INR offsets in the same scale as CITY_PREMIUM above; the model
+// logic (features, ridge, contributions) is unchanged.
+const EXTRA_CITY_PREMIUM:Record<string,number>={Delhi:14200,Hyderabad:7800,Chennai:7200,Kolkata:5600,Ahmedabad:3800,Jaipur:3400,Lucknow:1800,Bhopal:600,Nagpur:900,Surat:2400,Kochi:3600,Coimbatore:2600,Chandigarh:5200,Goa:6800,Patna:200,Vadodara:1600,Visakhapatnam:3000,Mysuru:2200,Guwahati:1400,Bhubaneswar:1500,Dubai:62000};
+for(const city of CITIES_ALL){if(!(CITIES as string[]).includes(city))(CITIES as string[]).push(city)}
+Object.assign(CITY_PREMIUM,EXTRA_CITY_PREMIUM);
+// Assumed conversion for display only — not a live exchange rate.
+export const INR_PER_AED=24.5;
