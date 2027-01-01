@@ -2,16 +2,16 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { CITIES, inr, neighbours, predict, trainModel, type FlatInput } from "../lib/ml";
-import { addSaved, loadSaved, type Saved } from "../lib/store";
+import { addSaved, loadSaved } from "../lib/store";
 type NumKey="areaSqft"|"bhk"|"bathrooms"|"floor"|"ageYears"|"metroKm"|"locality";
 const SLIDERS:{key:NumKey;label:string;min:number;max:number;step:number;unit:string}[]=[{key:"areaSqft",label:"Area",min:300,max:3000,step:50,unit:" sq ft"},{key:"bhk",label:"BHK",min:1,max:5,step:1,unit:""},{key:"bathrooms",label:"Bathrooms",min:1,max:4,step:1,unit:""},{key:"floor",label:"Floor",min:0,max:30,step:1,unit:""},{key:"ageYears",label:"Building age",min:0,max:40,step:1,unit:" yrs"},{key:"metroKm",label:"Metro distance",min:0,max:10,step:0.1,unit:" km"},{key:"locality",label:"Locality score",min:1,max:10,step:0.5,unit:"/10"}];
 const FURN=["Unfurnished","Semi-furnished","Furnished"];
 export default function Predictor(){
 const m=useMemo(trainModel,[]);
 const [input,setInput]=useState<FlatInput>({city:"Indore",areaSqft:900,bhk:2,bathrooms:2,floor:3,parking:1,ageYears:5,furnishing:1,metroKm:1.5,locality:7});
-const [note,setNote]=useState("");const [savedMsg,setSavedMsg]=useState("");const [history,setHistory]=useState<Saved[]>([]);
+const [note,setNote]=useState("");const [savedMsg,setSavedMsg]=useState("");const [history,setHistory]=useState<ReturnType<typeof loadSaved>>([]);
 useEffect(()=>{setHistory(loadSaved())},[]);
-const p=predict(m,input);const comps=neighbours(input,5);
+const p=predict(m,input);const comps=neighbours(m,input,5);
 const whatIf=[{label:"+1 BHK",delta:predict(m,{...input,bhk:Math.min(5,input.bhk+1)}).value-p.value},{label:"Fully furnished",delta:predict(m,{...input,furnishing:2}).value-p.value},{label:"1 km closer to metro",delta:predict(m,{...input,metroKm:Math.max(0,input.metroKm-1)}).value-p.value}];
 const set=(patch:Partial<FlatInput>)=>{setInput({...input,...patch});setSavedMsg("")};
 const save=()=>{addSaved({input,value:p.value,low:p.low,high:p.high,note});setHistory(loadSaved());setSavedMsg("Saved. Find it under Saved, and in your history below.")};
@@ -44,9 +44,9 @@ return(<main className="overflow-hidden">
 {savedMsg&&<p className="mt-3 text-center font-sans text-xs font-semibold text-black/60">{savedMsg}</p>}
 </div></div></section>
 <section className="mx-auto grid max-w-7xl gap-5 px-4 pb-14 sm:px-6 lg:grid-cols-3">
-<div className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5"><h2 className="text-lg font-black">How the total is built</h2><div className="mt-4 space-y-2 font-mono text-sm">{p.parts.map((part,i)=>(<p key={i} className="flex justify-between gap-3 border-b border-dashed border-black/15 pb-2"><span className="text-black/60">{part.label}</span><span className="font-bold">{part.value<0?"−":"+"}{inr(Math.abs(part.value))}</span></p>))}</div></div>
+<div className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5"><h2 className="text-lg font-black">How the total is built</h2><div className="mt-4 space-y-2 font-mono text-sm">{p.contributions.map((part,i)=>(<p key={i} className="flex justify-between gap-3 border-b border-dashed border-black/15 pb-2"><span className="text-black/60">{part.label}</span><span className="font-bold">{part.amount<0?"−":"+"}{inr(Math.abs(part.amount))}</span></p>))}</div></div>
 <div className="rounded-3xl bg-[#17344d] p-6 text-white shadow-sm"><h2 className="text-lg font-black">What would change it?</h2><div className="mt-4 space-y-2 font-mono text-sm">{whatIf.map(w=>(<p key={w.label} className="flex justify-between gap-3 border-b border-dashed border-white/25 pb-2"><span className="text-white/70">{w.label}</span><span className="font-bold text-[#ffb27a]">{w.delta<0?"−":"+"}{inr(Math.abs(w.delta))}</span></p>))}</div><p className="mt-4 text-sm text-white/60">Same model, one detail changed at a time.</p></div>
-<div className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5"><h2 className="text-lg font-black">Closest synthetic flats</h2><div className="mt-4 space-y-2 font-mono text-sm">{comps.map((c,i)=>(<p key={i} className="flex justify-between gap-3 border-b border-dashed border-black/15 pb-2"><span className="text-black/60">{c.city} · {c.bhk} BHK · {c.areaSqft} sq ft</span><span className="font-bold">{inr(c.rent)}</span></p>))}</div><p className="mt-4 text-sm text-black/50">From the synthetic training set — not real listings.</p></div>
+<div className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5"><h2 className="text-lg font-black">Closest synthetic flats</h2><div className="mt-4 space-y-2 font-mono text-sm">{comps.map((c,i)=>(<p key={i} className="flex justify-between gap-3 border-b border-dashed border-black/15 pb-2"><span className="text-black/60">{c.flat.city} · {c.flat.bhk} BHK · {c.flat.areaSqft} sq ft</span><span className="font-bold">{inr(c.flat.rent)}</span></p>))}</div><p className="mt-4 text-sm text-black/50">From the synthetic training set — not real listings.</p></div>
 </section>
 <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6"><div className="flex items-end justify-between gap-4"><h2 className="text-3xl font-black tracking-tight">Saved history</h2><Link href="/saved" className="shrink-0 rounded-full bg-[#161513] px-4 py-2 text-sm font-bold text-white">Open Saved</Link></div>{history.length===0?<p className="mt-5 rounded-3xl bg-white p-6 text-black/55 ring-1 ring-black/5">Nothing saved yet. Save an estimate above and it will stay here, on this device.</p>:<div className="mt-5 overflow-hidden rounded-3xl bg-white font-mono text-sm ring-1 ring-black/5">{history.slice(0,6).map(s=>(<p key={s.id} className="flex flex-wrap justify-between gap-2 border-b border-dashed border-black/15 px-6 py-4 last:border-0"><span>{s.input.city} · {s.input.bhk} BHK · {s.input.areaSqft} sq ft{s.note?` · ${s.note}`:""}</span><span className="font-bold">{inr(s.value)}/mo</span></p>))}</div>}</section>
 <footer className="border-t border-black/10 py-8 text-center text-sm text-black/45">Price Prophet — ridge regression trained on a synthetic, clearly labelled dataset. Estimates only; not real market data.</footer>
