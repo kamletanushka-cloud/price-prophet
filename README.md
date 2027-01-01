@@ -33,3 +33,6 @@ npm run dev
 ```bash
 npm test
 ```
+## Cities
+
+25 cities with a searchable selector: Mumbai, Delhi, Bengaluru, Hyderabad, Chennai, Pune, Kolkata, Ahmedabad, Jaipur, Lucknow, Indore, Bhopal, Nagpur, Surat, Kochi, Coimbatore, Chandigarh, Goa, Patna, Vadodara, Visakhapatnam, Mysuru, Guwahati, Bhubaneswar, and Dubai. Each city carries a synthetic premium in the same model; Dubai estimates are shown in AED at an assumed ₹24.5 = AED 1, clearly labelled as a synthetic conversion, not a live exchange rate.
