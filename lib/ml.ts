@@ -5,15 +5,15 @@ export const CITIES=["Mumbai","Delhi","Bengaluru","Hyderabad","Chennai","Pune","
 export const CITIES_ALL=CITIES;
 export type City=typeof CITIES[number];
 export const CITY_PREMIUM:Record<City,number>={Mumbai:16800,Delhi:14200,Bengaluru:9100,Hyderabad:7800,Chennai:7200,Pune:4200,Kolkata:5600,Ahmedabad:3800,Jaipur:3400,Lucknow:1800,Indore:0,Bhopal:600,Nagpur:900,Surat:2400,Kochi:3600,Coimbatore:2600,Chandigarh:5200,Goa:6800,Patna:200,Vadodara:1600,Visakhapatnam:3000,Mysuru:2200,Guwahati:1400,Bhubaneswar:1500,Dubai:26000};
-// Assumed conversion for display only — not a live exchange rate.
 export const INR_PER_AED=24.5;
+export const NOISE=1500;
 export type Flat={id:number;city:City;areaSqft:number;bhk:number;bathrooms:number;floor:number;ageYears:number;furnishing:number;metroKm:number;locality:number;parking:number;rent:number};
 export type FlatInput=Omit<Flat,"id"|"rent">;
-export const TRUTH={intercept:4900,areaSqft:13.5,bhk:2400,bathrooms:1150,floor:80,ageYears:-95,furnishing:1750,metroKm:-680,locality:900,parking:1300};
+export const TRUTH={intercept:4820,areaSqft:13.5,bhk:2400,bathrooms:1150,floor:80,ageYears:-95,furnishing:1750,metroKm:-680,locality:900,parking:1300};
 export function trueRent(f:FlatInput):number{return TRUTH.intercept+(CITY_PREMIUM[f.city]??0)+TRUTH.areaSqft*f.areaSqft+TRUTH.bhk*f.bhk+TRUTH.bathrooms*f.bathrooms+TRUTH.floor*f.floor+TRUTH.ageYears*f.ageYears+TRUTH.furnishing*f.furnishing+TRUTH.metroKm*f.metroKm+TRUTH.locality*f.locality+TRUTH.parking*f.parking}
 function rng(seed:number){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
 function gauss(r:()=>number){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
-export function generateDataset(n=420,seed=42):Flat[]{const r=rng(seed);const out:Flat[]=[];for(let i=0;i<n;i++){const f:FlatInput={city:CITIES[Math.floor(r()*CITIES.length)],areaSqft:Math.round(450+r()*1550),bhk:1+Math.floor(r()*4),bathrooms:1+Math.floor(r()*3),floor:Math.floor(r()*21),ageYears:Math.round(r()*25),furnishing:Math.floor(r()*3),metroKm:Math.round((0.2+r()*7.8)*10)/10,locality:Math.round((3+r()*7)*2)/2,parking:r()<0.55?1:0};out.push({...f,id:i+1,rent:Math.max(6000,Math.round(trueRent(f)+gauss(r)*1500))})}return out}
+export function generateDataset(n=420,seed=42):Flat[]{const r=rng(seed);const out:Flat[]=[];for(let i=0;i<n;i++){const f:FlatInput={city:CITIES[Math.floor(r()*CITIES.length)],areaSqft:Math.round(450+r()*1550),bhk:1+Math.floor(r()*4),bathrooms:1+Math.floor(r()*3),floor:Math.floor(r()*21),ageYears:Math.round(r()*25),furnishing:Math.floor(r()*3),metroKm:Math.round((0.2+r()*7.8)*10)/10,locality:Math.round((3+r()*7)*2)/2,parking:r()<0.55?1:0};out.push({...f,id:i+1,rent:Math.max(6000,Math.round(trueRent(f)+gauss(r)*NOISE))})}return out}
 const CITY_FEATURES:City[]=["Pune","Bengaluru","Mumbai",...CITIES.filter(c=>!["Indore","Pune","Bengaluru","Mumbai"].includes(c))];
 export const FEATURE_NAMES=["areaSqft","bhk","bathrooms","floor","ageYears","furnishing","metroKm","locality","parking",...CITY_FEATURES.map(c=>"city_"+c)];
 export function encode(f:FlatInput):number[]{return[f.areaSqft,f.bhk,f.bathrooms,f.floor,f.ageYears,f.furnishing,f.metroKm,f.locality,f.parking,...CITY_FEATURES.map(c=>f.city===c?1:0)]}
